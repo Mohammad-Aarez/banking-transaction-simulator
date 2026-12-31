@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f6">
+  <title>Ledgerline | Banking Transaction Simulator</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Ledgerline home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>ledger<span>line</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="local-badge"><span class="live-dot"></span> LOCAL LEARNING DEMO</span>
+        <span class="avatar" aria-label="Demo workspace">LL</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">TRANSACTION DESK <span> / </span> 04</p>
+          <h1>Money flows.<br><em>Records stay clear.</em></h1>
+          <p class="welcome-copy">A small banking sandbox for seeing how accounts, ledgers and database transactions fit together.</p>
+        </div>
+        <div class="date-chip"><span class="date-icon" aria-hidden="true">◷</span><div><small>WORKSPACE</small><strong>Demo ledger</strong></div></div>
+      </section>
+
+      <section class="summary-grid" aria-label="Ledger summary">
+        <article class="summary-card summary-total">
+          <div class="summary-top"><span>Total across accounts</span><span class="summary-icon" aria-hidden="true">↗</span></div>
+          <strong id="total-balance">$0.00</strong>
+          <small>Available demo balance</small>
+        </article>
+        <article class="summary-card">
+          <div class="summary-top"><span>Open accounts</span><span class="summary-icon icon-blue" aria-hidden="true">▤</span></div>
+          <strong id="account-count">0</strong>
+          <small>Checking and savings</small>
+        </article>
+        <article class="summary-card">
+          <div class="summary-top"><span>Recorded activity</span><span class="summary-icon icon-gold" aria-hidden="true">⌁</span></div>
+          <strong id="activity-count">0</strong>
+          <small>Latest ledger entries</small>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="left-column">
+          <section class="panel accounts-panel" aria-labelledby="accounts-title">
+            <div class="panel-heading">
+              <div><p class="section-kicker">YOUR DEMO BOOK</p><h2 id="accounts-title">Accounts</h2></div>
+              <button class="text-button" id="new-account-toggle" type="button"><span>＋</span> Open account</button>
+            </div>
+            <form class="new-account-form hidden" id="new-account-form">
+              <label>Account name<input id="new-account-name" name="name" maxlength="48" placeholder="e.g. Jordan Lee" required></label>
+              <label>Account type<select id="new-account-kind" name="kind"><option>Checking</option><option>Savings</option></select></label>
+              <button class="button button-dark" type="submit">Create account</button>
+            </form>
+            <div class="account-grid" id="account-list" aria-live="polite"></div>
+            <p class="panel-footnote"><span class="footnote-dot"></span> Names and balances are fictional sample data.</p>
+          </section>
+
+          <section class="panel activity-panel" aria-labelledby="activity-title">
+            <div class="panel-heading activity-heading">
+              <div><p class="section-kicker">AUDIT TRAIL</p><h2 id="activity-title">Recent activity</h2></div>
+              <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="activity-search" type="search" placeholder="Find activity" aria-label="Search activity"></label>
+            </div>
+            <div class="ledger-head"><span>TRANSACTION</span><span>ACCOUNT</span><span>AMOUNT</span></div>
+            <div class="transaction-list" id="transaction-list"></div>
+            <div class="empty-state hidden" id="empty-state"><span>◌</span><strong>No activity yet</strong><small>Your completed transactions will appear here.</small></div>
+          </section>
+        </div>
+
+        <aside class="panel action-panel" aria-labelledby="action-title">
+          <div class="panel-heading">
+            <div><p class="section-kicker">SECURE WRITE</p><h2 id="action-title">New transaction</h2></div>
+            <span class="shield-icon" aria-hidden="true">◇</span>
+          </div>
+          <div class="action-tabs" role="tablist" aria-label="Transaction type">
+            <button class="action-tab" role="tab" aria-selected="false" data-action="deposit" type="button">Deposit</button>
+            <button class="action-tab" role="tab" aria-selected="false" data-action="withdrawal" type="button">Withdraw</button>
+            <button class="action-tab active" role="tab" aria-selected="true" data-action="transfer" type="button">Transfer</button>
+          </div>
+          <form id="transaction-form">
+            <label id="account-label" for="account-select">From account</label>
+            <select id="account-select" required></select>
+            <div class="field-row hidden" id="to-account-row">
+              <label for="to-account-select">To account</label>
+              <select id="to-account-select"></select>
+            </div>
+            <div class="field-row">
+              <label for="amount-input">Amount</label>
+              <div class="amount-input"><span>$</span><input id="amount-input" name="amount" type="number" min="0.01" max="10000000" step="0.01" placeholder="0.00" required></div>
+            </div>
+            <div class="field-row">
+              <label for="note-input">Note <span class="optional-label">OPTIONAL</span></label>
+              <input id="note-input" name="note" maxlength="100" placeholder="What is this for?">
+            </div>
+            <button class="button button-primary" id="submit-button" type="submit">Review transfer <span aria-hidden="true">→</span></button>
+          </form>
+          <div class="transaction-callout">
+            <span class="callout-icon" aria-hidden="true">✓</span>
+            <div><strong>One transaction, one outcome</strong><p>Transfers update both balances together. If one step fails, SQLite rolls back the whole change.</p></div>
+          </div>
+          <div class="demo-note"><span aria-hidden="true">ⓘ</span><p>For learning only. This local demo has no sign-in and is not connected to a real bank.</p></div>
+        </aside>
+      </section>
+    </main>
+    <footer class="footer"><span>LEDGERLINE <b>·</b> TRANSACTION SIMULATOR</span><span>MADE FOR LEARNING <b>✳</b></span></footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
